@@ -405,3 +405,67 @@ jobs:
           path: ${{ runner.temp }}/smoke
           if-no-files-found: warn
           retention-days: 30
+
+  # Publish Android release (AAB/APKs) to GitHub Releases
+  publish:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [package, smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        name: Checkout upstream for tools/
+        with:
+          repository: anefzaoui/misterdownloadmanager
+          ref: main
+          path: upstream
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release-unsigned
+          path: dist
+
+      # Build provenance
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/MisterDownloadManager-*
+
+      - name: Publish Android release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          # Configure git for tag push
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          
+          # Get latest commit from upstream
+          $commit = (cd upstream; git rev-parse --short HEAD).Trim()
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          $androidTag = "${{ github.ref_name }}-android"
+          $title = "Mister Download Manager ${{ github.ref_name }} Android ($commit)"
+          $notes = "build from: https://github.com/anefzaoui/misterdownloadmanager/commits/$commit"
+          $all = (Get-ChildItem dist -File).FullName
+          
+          # Create and push tag if it doesn't exist
+          $tagExists = git ls-remote --tags origin "$androidTag" 2>$null
+          if (-not $tagExists) {
+            git tag "$androidTag" "${{ github.sha }}"
+            git push "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}.git" "$androidTag"
+          }
+          
+          # Check if release exists, edit or create
+          $release = gh release view "$androidTag" --json id -q .id 2>$null
+          if ($release) {
+            gh release edit "$androidTag" --title $title --notes "$notes"
+            gh release upload "$androidTag" $all --clobber
+          } else {
+            gh release create "$androidTag" --latest --title $title --notes "$notes" $all
+          }
