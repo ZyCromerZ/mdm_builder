@@ -11,6 +11,7 @@ name: Android release
 
 on:
   push:
+    tags: ["v*"]
     # To try a change to this workflow or the release build before it reaches main: push the
     # commit to a branch of its own (android-release/<name>). sign-release.mjs signs a run from
     # there only with --any-branch.
@@ -46,6 +47,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          repository: anefzaoui/misterdownloadmanager
+          ref: main
           persist-credentials: false
 
   # libmdm.so for one edition and one ABI, as the Gradle build's own Rust step makes it
@@ -71,6 +74,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          repository: anefzaoui/misterdownloadmanager
+          ref: main
           persist-credentials: false
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -198,6 +203,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          repository: anefzaoui/misterdownloadmanager
+          ref: main
           persist-credentials: false
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -278,6 +285,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          repository: anefzaoui/misterdownloadmanager
+          ref: main
           persist-credentials: false
 
       - name: Build
@@ -307,6 +316,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          repository: anefzaoui/misterdownloadmanager
+          ref: main
           persist-credentials: false
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
