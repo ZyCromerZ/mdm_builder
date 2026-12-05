@@ -27,6 +27,10 @@ on:
         description: "Git ref (branch, tag, commit) to checkout from anefzaoui/misterdownloadmanager"
         type: string
         default: "main"
+      release_tag:
+        description: "Release tag (e.g., 0.6.0-pre.1) - used when not triggered by tag push"
+        type: string
+        default: "0.6.0-pre.1"
 
 # Read-only for every job; a job that needs more says so in its own block (publish).
 permissions:
@@ -46,6 +50,10 @@ jobs:
           repository: anefzaoui/misterdownloadmanager
           ref: ${{ github.event.inputs.upstream_ref || 'main' }}
           persist-credentials: false
+
+      # - name: Set version from release_tag (manual run)
+      #   if: github.event_name == 'workflow_dispatch'
+      #   run: python3 tools/release/version.py set "${{ github.event.inputs.release_tag }}"
 
   geo:
     needs: version
@@ -438,7 +446,8 @@ jobs:
     # x64 Windows is checked below by its files: the Windows job's result says failure when any
     # processor's build failed, and only x64's must be there.
     if: >-
-      always() && startsWith(github.ref, 'refs/tags/') && needs.windows.result != 'cancelled' &&
+      always() && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') &&
+      needs.windows.result != 'cancelled' &&
       needs.extension.result == 'success'
     needs: [windows, extension, linux, macos, ffmpeg]
     runs-on: ubuntu-latest
@@ -500,24 +509,23 @@ jobs:
             if ($LASTEXITCODE) { throw "naming MDM's own ffmpeg in ffmpeg-builds.txt failed" }
           }
           # Get latest commit from upstream
-          $commit = $(cd upstream; git rev-parse --short HEAD).Trim()
-          $v = "${{ github.ref_name }}".TrimStart("v")
-          $title = "Mister Download Manager ${{ github.ref_name }} ($commit)"
+          $commit = (git -C upstream rev-parse --short HEAD | Out-String).Trim()
+          # Determine release tag: use github.ref_name for tag push, or input for manual run
+          $releaseTag = "${{ github.event.inputs.release_tag || github.ref_name }}"
+          $v = "$releaseTag".TrimStart("v")
+          $title = "Mister Download Manager $releaseTag ($commit)"
           $notes = "build from: https://github.com/anefzaoui/misterdownloadmanager/commits/$commit"
           $all = (Get-ChildItem dist -File).FullName
-          
           # Configure git for tag operations (no-op for tag-triggered runs, but safe)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          
-          $NewTag = "${{ github.ref_name }}-$commit"
+          $NewTag = "$releaseTag-$commit"
           # Create and push tag if it doesn't exist
           $tagExists = git ls-remote --tags origin "$NewTag" 2>$null
           if (-not $tagExists) {
             git tag "$NewTag" "${{ github.sha }}"
             git push "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}.git" "$NewTag"
           }
-          
           # Check if release exists, edit or create
           $release = gh release view "$NewTag" --json id -q .id 2>$null
           if ($release) {
