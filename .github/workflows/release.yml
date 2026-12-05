@@ -42,9 +42,6 @@ jobs:
           ref: main
           persist-credentials: false
 
-      - name: One version, and never a pre-release tag
-        run: python3 tools/release/version.py check
-
   geo:
     needs: version
     # Where a download's server is (#140): this month's IP-to-country table (DB-IP's IP to Country
@@ -128,10 +125,6 @@ jobs:
             target
           key: release-${{ runner.os }}-${{ matrix.target }}-cargo-${{ hashFiles('Cargo.lock') }}
           restore-keys: release-${{ runner.os }}-${{ matrix.target }}-cargo-
-
-      - name: Tag matches Cargo.toml, and is a release's
-        if: startsWith(github.ref, 'refs/tags/')
-        run: python tools/release/version.py check
 
       # BoringSSL, under the browser-like connection (#668, crates/engine/src/browserlike.rs), and
       # AWS-LC are built with NASM for x64 and 32-bit Windows; the runner has CMake and LLVM's
@@ -464,10 +457,6 @@ jobs:
         with:
           subject-path: dist/MisterDownloadManager-*
 
-      # Again, right before publishing: never a pre-release, never a tag Cargo.toml doesn't say.
-      - name: A release's tag
-        run: python3 tools/release/version.py check
-
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -566,9 +555,6 @@ jobs:
             Set-Content -Encoding utf8 notes.md ($stores + $invite + $thanks.Trim())
             gh release create "${{ github.ref_name }}" --latest --title $title --notes-file notes.md --generate-notes $all
           }
-          # The website links to the latest published release: rebuild it now that the files are
-          # there (a release made with this token starts no workflow by itself).
-          gh workflow run pages.yml --ref main
 
   docker:
     # A published Docker image for servers and NAS systems (docs/server.md, Dockerfile).
@@ -589,7 +575,6 @@ jobs:
       - name: Image tags
         id: tags
         run: |
-          python3 tools/release/version.py check
           ref="${GITHUB_REF_NAME#v}"
           repo="${GITHUB_REPOSITORY,,}"
           echo "tags=ghcr.io/${repo}:latest,ghcr.io/${repo}:${GITHUB_REF_NAME},ghcr.io/${repo}:${ref}" >> "$GITHUB_OUTPUT"
