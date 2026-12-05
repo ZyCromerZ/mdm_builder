@@ -1,0 +1,1 @@
+just builder for https://github.com/anefzaoui/misterdownloadmanager/tree/main
