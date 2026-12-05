@@ -495,7 +495,7 @@ jobs:
             if ($LASTEXITCODE) { throw "naming MDM's own ffmpeg in ffmpeg-builds.txt failed" }
           }
           # Get latest commit from upstream
-          $commit = (cd upstream; git rev-parse --short HEAD).Trim()
+          $commit = $(cd upstream; git rev-parse --short HEAD).Trim()
           $v = "${{ github.ref_name }}".TrimStart("v")
           $title = "Mister Download Manager ${{ github.ref_name }} ($commit)"
           $notes = "build from: https://github.com/anefzaoui/misterdownloadmanager/commits/$commit"
