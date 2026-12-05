@@ -22,6 +22,10 @@ on:
         description: "versionName (empty: the workspace's version, Cargo.toml; another must have its X.Y.Z)"
         type: string
         default: ""
+      upstream_ref:
+        description: "Git ref (branch, tag, commit) to checkout from anefzaoui/misterdownloadmanager"
+        type: string
+        default: "main"
 
 concurrency:
   group: android-release-${{ github.ref }}
@@ -48,7 +52,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: anefzaoui/misterdownloadmanager
-          ref: main
+          ref: ${{ github.event.inputs.upstream_ref || 'main' }}
           persist-credentials: false
 
   # libmdm.so for one edition and one ABI, as the Gradle build's own Rust step makes it
@@ -75,7 +79,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: anefzaoui/misterdownloadmanager
-          ref: main
+          ref: ${{ github.event.inputs.upstream_ref || 'main' }}
           persist-credentials: false
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -204,7 +208,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: anefzaoui/misterdownloadmanager
-          ref: main
+          ref: ${{ github.event.inputs.upstream_ref || 'main' }}
           persist-credentials: false
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -286,7 +290,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: anefzaoui/misterdownloadmanager
-          ref: main
+          ref: ${{ github.event.inputs.upstream_ref || 'main' }}
           persist-credentials: false
 
       - name: Build
@@ -317,7 +321,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: anefzaoui/misterdownloadmanager
-          ref: main
+          ref: ${{ github.event.inputs.upstream_ref || 'main' }}
           persist-credentials: false
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -423,7 +427,7 @@ jobs:
         name: Checkout upstream for tools/
         with:
           repository: anefzaoui/misterdownloadmanager
-          ref: main
+          ref: ${{ github.event.inputs.upstream_ref || 'main' }}
           path: upstream
           persist-credentials: false
 
