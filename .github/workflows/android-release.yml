@@ -26,6 +26,10 @@ on:
         description: "Git ref (branch, tag, commit) to checkout from anefzaoui/misterdownloadmanager"
         type: string
         default: "main"
+      release_tag:
+        description: "Release tag (e.g., 0.6.0-pre.1) - used when not triggered by tag push"
+        type: string
+        default: "0.6.0-pre.1"
 
 concurrency:
   group: android-release-${{ github.ref }}
@@ -412,7 +416,7 @@ jobs:
 
   # Publish Android release (AAB/APKs) to GitHub Releases
   publish:
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs: [package, smoke]
     runs-on: ubuntu-latest
     permissions:
@@ -444,22 +448,21 @@ jobs:
           # Configure git for tag push
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          
           # Get latest commit from upstream
-          $commit = $(cd upstream; git rev-parse --short HEAD).Trim()
-          $v = "${{ github.ref_name }}".TrimStart("v")
-          $androidTag = "${{ github.ref_name }}-$commit-android"
-          $title = "Mister Download Manager ${{ github.ref_name }} Android ($commit)"
+          $commit = (git -C upstream rev-parse --short HEAD | Out-String).Trim()
+          # Determine release tag: use github.ref_name for tag push, or input for manual run
+          $releaseTag = "${{ github.event.inputs.release_tag || github.ref_name }}"
+          $androidTag = "$releaseTag-$commit-android"
+          $v = "$releaseTag".TrimStart("v")
+          $title = "Mister Download Manager $releaseTag Android ($commit)"
           $notes = "build from: https://github.com/anefzaoui/misterdownloadmanager/commits/$commit"
           $all = (Get-ChildItem dist -File).FullName
-          
           # Create and push tag if it doesn't exist
           $tagExists = git ls-remote --tags origin "$androidTag" 2>$null
           if (-not $tagExists) {
             git tag "$androidTag" "${{ github.sha }}"
             git push "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}.git" "$androidTag"
           }
-          
           # Check if release exists, edit or create
           $release = gh release view "$androidTag" --json id -q .id 2>$null
           if ($release) {
