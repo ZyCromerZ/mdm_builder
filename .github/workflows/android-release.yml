@@ -449,7 +449,7 @@ jobs:
           # Get latest commit from upstream
           $commit = (cd upstream; git rev-parse --short HEAD).Trim()
           $v = "${{ github.ref_name }}".TrimStart("v")
-          $androidTag = "${{ github.ref_name }}-android"
+          $androidTag = "${{ github.ref_name }}-$commit-android"
           $title = "Mister Download Manager ${{ github.ref_name }} Android ($commit)"
           $notes = "build from: https://github.com/anefzaoui/misterdownloadmanager/commits/$commit"
           $all = (Get-ChildItem dist -File).FullName

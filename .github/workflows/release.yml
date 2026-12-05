@@ -441,6 +441,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         name: Checkout upstream for tools/
@@ -500,13 +501,25 @@ jobs:
           $notes = "build from: https://github.com/anefzaoui/misterdownloadmanager/commits/$commit"
           $all = (Get-ChildItem dist -File).FullName
           
+          # Configure git for tag operations (no-op for tag-triggered runs, but safe)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          
+          $NewTag = "${{ github.ref_name }}-$commit"
+          # Create and push tag if it doesn't exist
+          $tagExists = git ls-remote --tags origin "$NewTag" 2>$null
+          if (-not $tagExists) {
+            git tag "$NewTag" "${{ github.sha }}"
+            git push "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}.git" "$NewTag"
+          }
+          
           # Check if release exists, edit or create
-          $release = gh release view "${{ github.ref_name }}" --json id -q .id 2>$null
+          $release = gh release view "$NewTag" --json id -q .id 2>$null
           if ($release) {
-            gh release edit "${{ github.ref_name }}" --title $title --notes "$notes"
-            gh release upload "${{ github.ref_name }}" $all --clobber
+            gh release edit "$NewTag" --title $title --notes "$notes"
+            gh release upload "$NewTag" $all --clobber
           } else {
-            gh release create "${{ github.ref_name }}" --latest --title $title --notes "$notes" $all
+            gh release create "$NewTag" --latest --title $title --notes "$notes" $all
           }
 
   docker:
