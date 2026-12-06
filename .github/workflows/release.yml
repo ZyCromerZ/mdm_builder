@@ -519,6 +519,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           $NewTag = "$releaseTag-$commit"
+          # Create info.md with commit link and date
+          $date = (Get-Date -Format "yyyy-MM-dd HH:mm:ss UTC")
+          $info = "Build: $NewTag`n"
+          $info += "Commit: $commit`n"
+          $info += "Commit URL: https://github.com/anefzaoui/misterdownloadmanager/commits/$commit`n"
+          $info += "Built: $date`n"
+          $info += "Built by: GitHub Actions"
+          Set-Content -Encoding utf8 -Path "info.md" -Value $info
+          git add info.md
+          git commit -sm "Add info.md"
           # Create and push tag if it doesn't exist
           $tagExists = git ls-remote --tags origin "$NewTag" 2>$null
           if (-not $tagExists) {
