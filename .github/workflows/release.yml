@@ -506,7 +506,7 @@ jobs:
           # ffmpeg-builds.txt from upstream checkout (already have tools/ there)
           Copy-Item upstream/tools/release/ffmpeg-builds.txt dist/ffmpeg-builds.txt
           if (Test-Path dist/mdm-ffmpeg-*.zip) {
-            python3 upstream/tools/release/ffmpeg_list.py own --dist dist --tag "${{ github.ref_name }}" `
+            python3 upstream/tools/release/ffmpeg_list.py own --dist dist --tag "$releaseTag" `
               --repo "${{ github.repository }}" --list dist/ffmpeg-builds.txt
             if ($LASTEXITCODE) { throw "naming MDM's own ffmpeg in ffmpeg-builds.txt failed" }
           }
@@ -533,7 +533,8 @@ jobs:
           # Create and push tag if it doesn't exist
           $tagExists = git ls-remote --tags origin "$NewTag" 2>$null
           if (-not $tagExists) {
-            git tag "$NewTag" "$(git rev-parse HEAD | Out-String)"
+            $currentCommit = (git rev-parse HEAD | Out-String).Trim()
+            git tag "$NewTag" "$currentCommit"
             git push "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}.git" "$NewTag"
           }
           # Check if release exists, edit or create

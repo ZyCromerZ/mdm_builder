@@ -471,7 +471,8 @@ jobs:
           # Create and push tag if it doesn't exist
           $tagExists = git ls-remote --tags origin "$androidTag" 2>$null
           if (-not $tagExists) {
-            git tag "$androidTag" "$(git rev-parse HEAD | Out-String)"
+            $currentCommit = (git rev-parse HEAD | Out-String).Trim()
+            git tag "$androidTag" "$currentCommit"
             git push "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}.git" "$androidTag"
           }
           # Check if release exists, edit or create
