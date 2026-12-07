@@ -512,8 +512,9 @@ jobs:
           }
           # Get latest commit from upstream
           $commit = (git -C upstream rev-parse --short HEAD | Out-String).Trim()
+          $commitFull = (git -C upstream rev-parse HEAD | Out-String).Trim()
           $title = "Mister Download Manager $releaseTag ($commit)"
-          $notes = "build from: https://github.com/anefzaoui/misterdownloadmanager/commits/$commit"
+          $notes = "build from: https://github.com/anefzaoui/misterdownloadmanager/commits/$commitFull"
           $all = (Get-ChildItem dist -File).FullName
           # Configure git for tag operations (no-op for tag-triggered runs, but safe)
           git config user.name "github-actions[bot]"
@@ -523,7 +524,7 @@ jobs:
           $date = (Get-Date -Format "yyyy-MM-dd HH:mm:ss UTC")
           $info = "Build: $NewTag`n"
           $info += "Commit: $commit`n"
-          $info += "Commit URL: https://github.com/anefzaoui/misterdownloadmanager/commits/$commit`n"
+          $info += "Commit URL: https://github.com/anefzaoui/misterdownloadmanager/commits/$commitFull`n"
           $info += "Built: $date`n"
           $info += "Built by: GitHub Actions"
           Set-Content -Encoding utf8 -Path "info.md" -Value $info
@@ -532,7 +533,7 @@ jobs:
           # Create and push tag if it doesn't exist
           $tagExists = git ls-remote --tags origin "$NewTag" 2>$null
           if (-not $tagExists) {
-            git tag "$NewTag" "${{ github.sha }}"
+            git tag "$NewTag" "$(git rev-parse HEAD | Out-String)"
             git push "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}.git" "$NewTag"
           }
           # Check if release exists, edit or create
