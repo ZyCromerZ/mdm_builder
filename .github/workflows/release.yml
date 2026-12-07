@@ -514,7 +514,7 @@ jobs:
           $commit = (git -C upstream rev-parse --short HEAD | Out-String).Trim()
           $commitFull = (git -C upstream rev-parse HEAD | Out-String).Trim()
           $title = "Mister Download Manager $releaseTag ($commit)"
-          $notes = "build from: https://github.com/anefzaoui/misterdownloadmanager/commits/$commitFull"
+          $notes = "build from: [misterdownloadmanager/$commit](https://github.com/anefzaoui/misterdownloadmanager/commits/$commitFull)"
           $all = (Get-ChildItem dist -File).FullName
           # Configure git for tag operations (no-op for tag-triggered runs, but safe)
           git config user.name "github-actions[bot]"
@@ -524,7 +524,7 @@ jobs:
           $date = (Get-Date -Format "yyyy-MM-dd HH:mm:ss UTC")
           $info = "Build: $NewTag`n"
           $info += "Commit: $commit`n"
-          $info += "Commit URL: https://github.com/anefzaoui/misterdownloadmanager/commits/$commitFull`n"
+          $info += "Commit URL: [misterdownloadmanager/$commit](https://github.com/anefzaoui/misterdownloadmanager/commits/$commitFull)`n"
           $info += "Built: $date`n"
           $info += "Built by: GitHub Actions"
           Set-Content -Encoding utf8 -Path "info.md" -Value $info

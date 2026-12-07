@@ -1,6 +1,6 @@
 # MisterDownloadManager Builder
 
-Builder for https://github.com/anefzaoui/misterdownloadmanager - personal use.
+Builder for [anefzaoui/misterdownloadmanager](https://github.com/anefzaoui/misterdownloadmanager) - personal use.
 
 ## Workflows
 
