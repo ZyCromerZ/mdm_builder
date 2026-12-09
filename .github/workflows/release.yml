@@ -488,7 +488,8 @@ jobs:
           # Configure git for tag operations (no-op for tag-triggered runs, but safe)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          $NewTag = "$releaseTag-$commit"
+          $dateTag = (Get-Date -Format "yyyy-MM-dd")
+          $NewTag = "$dateTag-$releaseTag-$commit"
           # Create info.md with commit link and date
           $date = (Get-Date -Format "yyyy-MM-dd HH:mm:ss UTC")
           $info = "Build: $NewTag`n"

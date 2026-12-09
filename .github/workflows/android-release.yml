@@ -316,7 +316,8 @@ jobs:
           $commitFull = (git -C upstream rev-parse HEAD | Out-String).Trim()
           # Determine release tag: use github.ref_name for tag push, or input for manual run
           $releaseTag = "${{ github.event.inputs.release_tag || github.ref_name }}"
-          $androidTag = "$releaseTag-$commit-android"
+          $dateTag = (Get-Date -Format "yyyy-MM-dd")
+          $androidTag = "$dateTag-$releaseTag-$commit-android"
           $v = "$releaseTag".TrimStart("v")
           $title = "Mister Download Manager $releaseTag Android ($commit)"
           $notes = "build from: [misterdownloadmanager/$commit](https://github.com/anefzaoui/misterdownloadmanager/commits/$commitFull)"
