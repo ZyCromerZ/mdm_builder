@@ -27,9 +27,9 @@ on:
         type: string
         default: "main"
       release_tag:
-        description: "Release tag (e.g., 0.6.0-pre.1) - used when not triggered by tag push"
+        description: "Release tag (e.g., 0.6.0) - used when not triggered by tag push"
         type: string
-        default: "0.6.0-pre.1"
+        default: "0.6.0"
 
 concurrency:
   group: android-release-${{ github.ref }}

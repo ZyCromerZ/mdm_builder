@@ -15,7 +15,7 @@
 #   nothing is published, and nothing is sent to addons.mozilla.org or the Chrome Web Store.
 # - A pre-release is never released (RELEASING.md): the first job (tools/release/version.py check)
 #   refuses a tag that isn't exactly v + Cargo.toml's release version, so a pre-release tag
-#   (v0.6.0-pre.1) builds nothing and reaches no GitHub release, store, Docker image or package.
+#   (v0.6.0) builds nothing and reaches no GitHub release, store, Docker image or package.
 name: Release
 
 on:
@@ -28,9 +28,9 @@ on:
         type: string
         default: "main"
       release_tag:
-        description: "Release tag (e.g., 0.6.0-pre.1) - used when not triggered by tag push"
+        description: "Release tag (e.g., 0.6.0) - used when not triggered by tag push"
         type: string
-        default: "0.6.0-pre.1"
+        default: "0.6.0"
 
 # Read-only for every job; a job that needs more says so in its own block (publish).
 permissions:
